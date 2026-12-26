@@ -222,7 +222,7 @@ export default function RoomRosterPage() {
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Phân trực phòng</h2>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Phân trực phòng</h1>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748b' }}>
               Gán phòng cho nhân sự
             </p>

@@ -7,6 +7,8 @@ import Header from './Header'
 import logoImg from '../../assets/ECMS_Logo.png'
 
 const NAV_ITEMS = [
+  // Đối soát & Hoàn tiền nằm trong tab của "Hóa đơn & Thu phí"; route
+  // /receptionist/reconciliation vẫn giữ để link cũ không gãy.
   { label: 'Dashboard', to: '/receptionist/appointments', icon: <FiCalendar size={16} /> },
   { label: 'Lịch khám vãng lai', to: '/receptionist/walk-in-appointment', icon: <FiZap size={16} /> },
   { label: 'Tạo tài khoản bệnh nhân', to: '/receptionist/walk-in', icon: <FiUserPlus size={16} /> },

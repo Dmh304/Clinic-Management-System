@@ -241,7 +241,7 @@ export default function ManageServicePackagesPage() {
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Quản lý gói dịch vụ</h2>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Quản lý gói dịch vụ</h1>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748b' }}>Tạo và cập nhật các gói chăm sóc mắt</p>
           </div>
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>

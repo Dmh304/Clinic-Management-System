@@ -231,7 +231,7 @@ export default function ManageDiscountCampaignsPage() {
         <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 6 }}>Quản lý ▸ Chương trình khuyến mãi</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Chương trình khuyến mãi</h2>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Chương trình khuyến mãi</h1>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748b' }}>Quản lý ưu đãi, giảm giá theo mùa và chương trình tri ân khách hàng</p>
           </div>
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
