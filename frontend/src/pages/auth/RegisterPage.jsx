@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom'
 import authService from '../../services/authService'
 import Header from '../../components/layout/Header'
+import { PASSWORD_PATTERN, PASSWORD_MESSAGE } from '../../utils/passwordRule'
 
 const S = {
   page: {
@@ -209,7 +210,7 @@ export default function RegisterPage() {
                 label={<span style={S.label}>Mật Khẩu</span>}
                 rules={[
                   { required: true, message: 'Vui lòng nhập mật khẩu' },
-                  { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự' },
+                  { pattern: PASSWORD_PATTERN, message: PASSWORD_MESSAGE },
                 ]}
                 style={{ marginBottom: 14 }}
               >

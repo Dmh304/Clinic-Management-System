@@ -3,8 +3,8 @@
  * Created: 2026-06-22
  * Last Update: 2026-07-22
  */
-import React, { useState, useEffect } from 'react';
-import { Card, Button, Form, Select, Spin, Typography, message, Divider, Tag, List, Avatar } from 'antd';
+import { useState, useEffect } from 'react';
+import { Card, Button, Form, Select, Spin, Typography, message, Divider, Tag, List } from 'antd';
 import { ShoppingCartOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
@@ -67,7 +67,7 @@ export default function OrderGlassesPage() {
             const cRes = await axiosClient.get('/v1/eyeglass-catalog/coatings');
             setCoatings(cRes.data);
             
-        } catch (error) {
+        } catch {
             message.error('Lỗi khi tải thông tin đơn kính hoặc danh mục');
         } finally {
             setLoading(false);

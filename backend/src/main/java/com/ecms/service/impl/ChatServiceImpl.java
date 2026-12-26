@@ -19,6 +19,7 @@ import com.ecms.repository.UserRepository;
 import com.ecms.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,12 +43,19 @@ public class ChatServiceImpl implements ChatService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         
         String role = user.getRole().getName();
-        String senderRole = role.equals("PATIENT") ? "PATIENT" : "RECEPTIONIST";
+        if (!role.equals("PATIENT") && !role.equals("RECEPTIONIST")) {
+            throw new AccessDeniedException("Chỉ bệnh nhân và lễ tân được dùng chat hỗ trợ");
+        }
+        String senderRole = role;
 
         ChatSession session = null;
         if (request.getSessionId() != null) {
             session = chatSessionRepository.findById(request.getSessionId())
                     .orElseThrow(() -> new ResourceNotFoundException("Session not found"));
+            if (role.equals("PATIENT") && (session.getPatient().getUser() == null
+                    || !session.getPatient().getUser().getId().equals(user.getId()))) {
+                throw new AccessDeniedException("Bạn không có quyền gửi vào phiên chat này");
+            }
         } else if (role.equals("PATIENT")) {
             Patient patient = patientRepository.findByUserId(user.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));

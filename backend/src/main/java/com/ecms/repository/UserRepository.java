@@ -25,7 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByRole_Name(String roleName);
 
     // Tìm người dùng theo số điện thoại; dùng khi đăng nhập bệnh nhân bằng số điện thoại
-    Optional<User> findByPhone(String phone);
+    List<User> findAllByPhone(String phone);
 
     // UC-55: tìm kiếm tài khoản nhân viên (luôn loại trừ PATIENT và tài khoản đã soft-delete)
     // theo role/status/từ khoá tên-hoặc-email

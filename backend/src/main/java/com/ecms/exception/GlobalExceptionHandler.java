@@ -6,15 +6,20 @@
 package com.ecms.exception;
 
 import com.ecms.dto.response.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -76,10 +81,36 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(message));
     }
 
-    // Xử lý tất cả các lỗi không mong đợi còn lại (lỗi DB, lỗi hệ thống,...)
+    // Đã đăng nhập nhưng không có quyền: do @PreAuthorize hoặc service tự kiểm tra — HTTP 403
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Bạn không có quyền thực hiện thao tác này"));
+    }
+
+    // Vi phạm ràng buộc DB, thường do hai người thao tác cùng lúc — HTTP 409
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
+        if (cause.contains("UQ_appointments_doctor_slot")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ApiResponse.error("Khung giờ này vừa có người đặt, vui lòng chọn khung giờ khác"));
+        }
+        log.warn("Vi phạm ràng buộc dữ liệu", ex);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error("Dữ liệu bị trùng hoặc đang được sử dụng, vui lòng kiểm tra lại"));
+    }
+
+    // Các lỗi do request sai mà Spring đã có sẵn mã 4xx (404, 405, thiếu tham số...): giữ nguyên mã
+    // Lỗi không mong đợi còn lại: ghi log chi tiết ở server, không trả nội dung lỗi cho client
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneral(Exception ex) {
+        if (ex instanceof ErrorResponse error && error.getStatusCode().is4xxClientError()) {
+            return ResponseEntity.status(error.getStatusCode())
+                    .body(ApiResponse.error("Yêu cầu không hợp lệ"));
+        }
+        log.error("Lỗi không mong đợi", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("Lỗi hệ thống: " + ex.getMessage()));
+                .body(ApiResponse.error("Lỗi hệ thống, vui lòng thử lại sau"));
     }
 }

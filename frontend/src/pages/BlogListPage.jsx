@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import blogService from '../services/blogService'
-import heroImg from '../assets/ECMS_background.png'
-import ctaImg from '../assets/ECMS_Machine.png'
+import heroImg from '../assets/ECMS_background.webp'
+import ctaImg from '../assets/ECMS_Machine.webp'
 import Footer from '../components/layout/Footer'
 
 const PAGE_SIZE = 4 // 2x2 grid

@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -116,6 +117,7 @@ public class PaymentController {
      *         that ends the polling loop
      */
     @GetMapping("/invoice/{invoiceId}/status")
+    @PreAuthorize("@ownership.invoice(#invoiceId, authentication)")
     public ResponseEntity<ApiResponse<PaymentStatusResponse>> getPaymentStatus(
             @PathVariable Long invoiceId) {
         return ResponseEntity.ok(ApiResponse.success(paymentService.getPaymentStatus(invoiceId)));

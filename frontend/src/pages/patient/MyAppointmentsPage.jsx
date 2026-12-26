@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { appointmentService } from '../../services/appointmentService'
-import { Input, Button, Modal, Tabs, message, Empty, DatePicker } from 'antd'
+import { Input, Modal, Tabs, message, Empty, DatePicker } from 'antd'
 import dayjs from 'dayjs'
 
 // BR-04: giờ khám mới khi đổi giờ phải cách hiện tại tối thiểu 2 giờ (khớp

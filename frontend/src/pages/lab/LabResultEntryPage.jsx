@@ -275,7 +275,7 @@ export default function LabResultEntryPage() {
             console.error('Không tìm thấy kết quả đo mắt đã lưu', err)
           }
         }
-      } catch (err) {
+      } catch {
         message.error('Không thể tải thông tin phiếu xét nghiệm')
       } finally {
         setLoading(false)

@@ -19,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,15 +33,9 @@ import java.util.List;
  * REST entry point of the billing module.
  * Base URL: /api/v1/invoices
  *
- * KNOWN GAP — authorization: SecurityConfig declares no matcher for
- * {@code /api/v1/invoices/**}, so these endpoints fall through to
- * {@code anyRequest().authenticated()} and are reachable by ANY authenticated
- * role, including PATIENT, DOCTOR and NURSE. That means a patient can list
- * every patient's invoices via {@code GET /} and can call
- * {@code PATCH /{id}/issue}. This violates BR-08 (billing/EMR confidentiality)
- * and the UC-23 actor definition (Receptionist). Only {@code GET /my} is
- * genuinely safe, because it derives the patient id from the JWT.
- * Fix required: add a role matcher for this path, or @PreAuthorize per method.
+ * Authorization: SecurityConfig limits the whole module to billing staff. A PATIENT
+ * only reaches /my, /{id}, /{id}/pdf, /{id}/cancel and /{id}/send-email, and the
+ * last four are checked by OwnershipGuard so they work on the patient's own invoices.
  *
  * Implements UC-23 (Process Payment) and UC-24 (Deliver Invoice):
  *   GET    /                                        list invoices
@@ -118,6 +113,7 @@ public class InvoiceController {
      * @param id invoice primary key
      */
     @GetMapping("/{id}")
+    @PreAuthorize("@ownership.invoice(#id, authentication)")
     public ResponseEntity<ApiResponse<InvoiceResponse>> getInvoiceById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(invoiceService.getInvoiceById(id)));
     }
@@ -223,6 +219,7 @@ public class InvoiceController {
      * and BR-09 — the row is flagged CANCELLED, never physically deleted.
      */
     @PatchMapping("/{id}/cancel")
+    @PreAuthorize("@ownership.invoice(#id, authentication)")
     public ResponseEntity<ApiResponse<InvoiceResponse>> cancelInvoice(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(invoiceService.cancelInvoice(id)));
     }
@@ -238,6 +235,7 @@ public class InvoiceController {
      * @throws IllegalStateException if the patient has no email on file
      */
     @PostMapping("/{id}/send-email")
+    @PreAuthorize("@ownership.invoice(#id, authentication)")
     public ResponseEntity<ApiResponse<Void>> sendEmail(@PathVariable Long id) {
         invoiceService.markEmailSending(id);
         invoiceMailDispatcher.dispatch(id);
@@ -253,6 +251,7 @@ public class InvoiceController {
      * @return PDF bytes with a hoa-don-{code}.pdf filename
      */
     @GetMapping("/{id}/pdf")
+    @PreAuthorize("@ownership.invoice(#id, authentication)")
     public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
         InvoiceResponse inv = invoiceService.getInvoiceById(id);
         byte[] pdf = invoiceService.generateInvoicePdf(inv);

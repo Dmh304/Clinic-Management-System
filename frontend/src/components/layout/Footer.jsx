@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import logoImg from '../../assets/ECMS_Logo.png'
+import logoImg from '../../assets/ECMS_Logo.webp'
 
 const s = {
   footer: { backgroundColor: '#0f172a', color: '#94a3b8', padding: '40px 0' },

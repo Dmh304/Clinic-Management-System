@@ -61,6 +61,7 @@ public class RoomController {
 
     /** Phòng đang active phục vụ 1 dịch vụ/loại xét nghiệm cụ thể — dùng để resolve phòng lúc đặt lịch. */
     @GetMapping("/by-service/{serviceId}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'RECEPTIONIST', 'ADMIN')")
     public ResponseEntity<ApiResponse<List<RoomResponse>>> getRoomsByService(@PathVariable Long serviceId) {
         return ResponseEntity.ok(ApiResponse.success(roomService.getRoomsByService(serviceId)));
     }

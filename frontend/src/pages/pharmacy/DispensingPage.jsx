@@ -3,12 +3,13 @@
 //Last Update: 2026-07-21
 // Màn hình quản lý Cấp phát thuốc dành cho Dược sĩ.
 // Cho phép xem danh sách đơn thuốc chờ phát, xem chi tiết và xác nhận phát thuốc.
-import React, { useState, useEffect } from 'react';
-import { Table, Button, message, Modal, Tag, Spin, Space, Popconfirm, InputNumber, Tabs, Typography, Row, Col, Card, Statistic, Input, Select, DatePicker } from 'antd';
+import { useState, useEffect } from 'react';
+import {
+  Table, Button, message, Modal, Tag, Popconfirm, InputNumber, Typography, Row, Col, Card, Statistic,
+  Input, Select, DatePicker,
+} from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
 import { prescriptionService } from '../../services/prescriptionService';
-import { useSelector } from 'react-redux';
 
 const { Title, Text } = Typography;
 
@@ -47,7 +48,7 @@ export default function DispensingPage() {
         try {
             const res = await prescriptionService.getAll();
             setPrescriptions(res.data || []);
-        } catch (error) {
+        } catch {
             message.error('Lỗi khi tải danh sách đơn thuốc');
         } finally {
             setLoading(false);
@@ -85,7 +86,7 @@ export default function DispensingPage() {
             message.success('Đã cập nhật trạng thái: Không mua');
             setIsModalVisible(false);
             fetchPendingPrescriptions();
-        } catch (error) {
+        } catch {
             message.error('Cập nhật thất bại');
         } finally {
             setActionLoading(false);
@@ -108,7 +109,7 @@ export default function DispensingPage() {
             document.body.appendChild(link);
             link.click();
             link.parentNode.removeChild(link);
-        } catch (error) {
+        } catch {
             message.error('Không thể tải file đơn thuốc');
         } finally {
             setActionLoading(false);

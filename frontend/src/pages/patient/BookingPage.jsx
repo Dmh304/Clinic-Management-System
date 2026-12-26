@@ -8,7 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import Header from '../../components/layout/Header'
 import { useSelector } from 'react-redux'
-import logoImg from '../../assets/ECMS_Logo.png'
+import logoImg from '../../assets/ECMS_Logo.webp'
 import { doctorService } from '../../services/doctorService';
 import { appointmentService } from '../../services/appointmentService';
 import userService from '../../services/userService';

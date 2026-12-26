@@ -3,8 +3,8 @@
  * Created: 2026-06-22
  * Last Update: 2026-07-22
  */
-import React, { useState, useEffect, useRef } from 'react';
-import { Layout, Menu, Input, Button, List, Typography, Badge, Avatar, Tag, Tabs } from 'antd';
+import { useState, useEffect, useRef } from 'react';
+import { Layout, Input, Button, List, Typography, Badge, Avatar, Tag, Tabs } from 'antd';
 import { FiSend as SendOutlined, FiUser as UserOutlined } from 'react-icons/fi';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';

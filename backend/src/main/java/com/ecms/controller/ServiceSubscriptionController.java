@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -59,6 +60,7 @@ public class ServiceSubscriptionController {
 
     /** Huỷ gói */
     @PatchMapping("/{id}/cancel")
+    @PreAuthorize("@ownership.subscription(#id, authentication)")
     public ResponseEntity<ApiResponse<Void>> cancel(@PathVariable Long id, Authentication authentication) {
         subscriptionService.cancelSubscription(id, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success("Huỷ gói dịch vụ thành công", null));

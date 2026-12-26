@@ -17,6 +17,7 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import java.security.Principal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
@@ -56,6 +57,7 @@ public class ChatController {
 
     //Tải lịch sử tin nhắn của một phiên chat (UC-22).
     @GetMapping("/api/v1/chat/sessions/{sessionId}/messages")
+    @PreAuthorize("@ownership.chatSession(#sessionId, authentication)")
     public ResponseEntity<ApiResponse<List<ChatMessageResponse>>> getMessages(@PathVariable Long sessionId, Authentication authentication) {
         return ResponseEntity.ok(ApiResponse.success("Lấy tin nhắn thành công", chatService.getMessagesBySession(sessionId, authentication.getName())));
     }

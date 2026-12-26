@@ -285,7 +285,7 @@ public class ClinicServiceServiceImpl implements ClinicServiceService {
                                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh nhân"));
                 ClinicService service = clinicServiceRepository.findById(request.getServiceId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói dịch vụ"));
-                if (!"CARE".equals(service.getServiceType())) {
+                if (service.getServiceType() != ServiceType.CARE) {
                         throw new IllegalArgumentException(
                                         "Chỉ áp dụng đặt lịch trực tuyến cho gói dịch vụ chăm sóc (CARE)");
                 }
@@ -324,7 +324,8 @@ public class ClinicServiceServiceImpl implements ClinicServiceService {
                                         .build();
                 }
 
-                // 1) Ghi nhận đăng ký (đã hoàn tất ngay — bệnh nhân tự đặt lại dịch vụ đã từng mua)
+                // 1) Ghi nhận đăng ký (đã hoàn tất ngay — bệnh nhân tự đặt lại dịch vụ đã từng
+                // mua)
                 ServiceRegistration registration = ServiceRegistration.builder()
                                 .service(service)
                                 .patient(patient)
