@@ -4,7 +4,6 @@ import { FiCalendar, FiZap, FiUserPlus, FiBell, FiCheckSquare, FiFileText, FiCre
 import { FaGlasses } from 'react-icons/fa'
 import { logout } from '../../store/slices/authSlice'
 import Header from './Header'
-import logoImg from '../../assets/ECMS_Logo.png'
 
 const NAV_ITEMS = [
   // Đối soát & Hoàn tiền nằm trong tab của "Hóa đơn & Thu phí"; route

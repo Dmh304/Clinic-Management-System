@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,6 +47,7 @@ public class PrescriptionController {
 
     // Chức năng: Lấy danh sách toàn bộ đơn thuốc của một bệnh nhân (dùng cho Patient Portal)
     @GetMapping("/patient/{patientId}")
+    @PreAuthorize("@ownership.patient(#patientId, authentication)")
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getPatientPrescriptions(
             @PathVariable Long patientId) {
         List<PrescriptionResponse> responses = prescriptionService.getPatientPrescriptions(patientId);
@@ -87,6 +89,7 @@ public class PrescriptionController {
 
     // Chức năng: Xóa đơn thuốc (chỉ cho phép xóa khi đơn thuốc đang ở trạng thái PENDING)
     @DeleteMapping("/{id}")
+    @PreAuthorize("@ownership.prescribedBy(#id, authentication)")
     public ResponseEntity<ApiResponse<Void>> deletePrescription(@PathVariable Long id) {
         // Xử lý: Gọi tầng Service để xóa đơn thuốc khỏi cơ sở dữ liệu
         prescriptionService.deletePrescription(id);
@@ -95,6 +98,7 @@ public class PrescriptionController {
 
     // Chức năng: Xuất file PDF Đơn thuốc
     @GetMapping("/{id}/pdf")
+    @PreAuthorize("@ownership.prescription(#id, authentication)")
     public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean hideSignature) {
         byte[] pdf = prescriptionService.generatePrescriptionPdf(id, hideSignature);
         String filename = "don-thuoc-" + id + ".pdf";

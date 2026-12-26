@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -55,6 +56,7 @@ public class EyeglassPrescriptionController {
 
     // Chức năng: Bệnh nhân/Bác sĩ lấy danh sách các đơn kính của một bệnh nhân cụ thể
     @GetMapping("/patient/{patientId}")
+    @PreAuthorize("@ownership.patient(#patientId, authentication)")
     public ResponseEntity<ApiResponse<List<EyeglassPrescriptionResponse>>> getPatientPrescriptions(
             @PathVariable Long patientId) {
         List<EyeglassPrescriptionResponse> responses = eyeglassPrescriptionService.getPatientPrescriptions(patientId);
@@ -102,6 +104,7 @@ public class EyeglassPrescriptionController {
 
     // Lấy chi tiết 1 đơn kính — dùng cho trang chi tiết gia công của Lab Technician
     @GetMapping("/{id}")
+    @PreAuthorize("@ownership.eyeglassPrescription(#id, authentication)")
     public ResponseEntity<ApiResponse<EyeglassPrescriptionResponse>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(
                 "Lấy chi tiết đơn kính thành công", eyeglassPrescriptionService.getById(id)));

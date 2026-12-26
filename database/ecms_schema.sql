@@ -429,6 +429,13 @@ CREATE TABLE appointments (
 );
 GO
 
+-- Chặn 2 người đặt online cùng bác sĩ + khung giờ khi bấm cùng lúc (kiểm tra ở service không đủ).
+-- Lịch WALK_IN không bị ràng buộc vì lễ tân xếp theo số thứ tự (queue_number).
+CREATE UNIQUE INDEX UQ_appointments_doctor_slot
+    ON appointments (doctor_id, appointment_time)
+    WHERE doctor_id IS NOT NULL AND type = 'ONLINE' AND status <> 'CANCELLED';
+GO
+
 -- ----------------------------------------------------------------------------
 -- 14. medical_records — hồ sơ bệnh án (EMR), 1-1 với appointment
 -- Các cột va/bcva/sph/cyl/axis/iop: chỉ số 2 mắt trái (_l) / phải (_r)

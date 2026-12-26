@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { useSelector } from 'react-redux';
-import { Button, Input, List, Avatar, Card } from 'antd';
-import { MessageOutlined, CloseOutlined, SendOutlined } from '@ant-design/icons';
+import { Button, Input, Card } from 'antd';
+import { CloseOutlined, SendOutlined } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 
 export default function SupportBox({ isOpen, setIsOpen }) {

@@ -38,6 +38,7 @@ import com.ecms.entity.LabOrder;
 import com.ecms.entity.LabOrderStatus;
 import com.ecms.entity.LabResult;
 import com.ecms.entity.MedicalRecord;
+import com.ecms.exception.ResourceNotFoundException;
 import com.ecms.repository.ClinicServiceRepository;
 import com.ecms.repository.DoctorRepository;
 import com.ecms.repository.LabOrderRepository;
@@ -165,7 +166,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     @Transactional
     public LabOrderResponse submitLabResult(Long labOrderId, LabResultRequest request, Long labTechnicianId) {
         LabOrder labOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         ClinicHoursUtil.requireOperableToday(resolveAppointmentDate(labOrder));
 
@@ -234,7 +235,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     @Transactional
     public LabResultResponse getLabResults(Long labOrderId, Long currentUserId, String currentUserRole) {
         LabOrder labOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         boolean isPatient = "PATIENT".equalsIgnoreCase(currentUserRole);
 
@@ -253,7 +254,7 @@ public class LabOrderServiceImpl implements LabOrderService {
             }
         }
         LabResult labResult = labResultRepository.findTopByLabOrderIdOrderByIdDesc(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabResult not found for LabOrder: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabResult not found for LabOrder: " + labOrderId));
 
         return toResultResponse(labResult);
     }
@@ -276,7 +277,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     @Transactional
     public LabOrderResponse approveLabResult(Long labOrderId, Long doctorId) {
         LabOrder labOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         if (labOrder.getDoctor() == null || !labOrder.getDoctor().getId().equals(doctorId)) {
             throw new AccessDeniedException("You are not authorized");
@@ -286,7 +287,7 @@ public class LabOrderServiceImpl implements LabOrderService {
         }
 
         LabResult labResult = labResultRepository.findTopByLabOrderIdOrderByIdDesc(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabResult not found for LabOrder: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabResult not found for LabOrder: " + labOrderId));
         labResult.setReviewedAt(LocalDateTime.now());
         labResultRepository.save(labResult);
 
@@ -347,7 +348,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     public LabOrderResponse requestRetest(Long labOrderId, Long doctorId, LabOrderRequest request) {
         // Validate & reject phiếu cũ
         LabOrder previousOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         if (previousOrder.getDoctor() == null || !previousOrder.getDoctor().getId().equals(doctorId)) {
             throw new AccessDeniedException("You are not authorized");
@@ -539,7 +540,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     public LabOrderResponse startLabOrder(Long labOrderId, Long labTechnicianId) {
         ClinicHoursUtil.requireWithinClinicHours();
         LabOrder labOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         ClinicHoursUtil.requireOperableToday(resolveAppointmentDate(labOrder));
 
@@ -592,7 +593,7 @@ public class LabOrderServiceImpl implements LabOrderService {
     @Transactional
     public LabOrderResponse saveDraft(Long labOrderId, LabResultRequest request, Long labTechnicianId) {
         LabOrder labOrder = labOrderRepository.findById(labOrderId)
-                .orElseThrow(() -> new RuntimeException("LabOrder not found: " + labOrderId));
+                .orElseThrow(() -> new ResourceNotFoundException("LabOrder not found: " + labOrderId));
 
         ClinicHoursUtil.requireOperableToday(resolveAppointmentDate(labOrder));
 

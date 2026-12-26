@@ -3,104 +3,105 @@
 // Phân chia route theo nhóm: công khai (trang chủ, blog), xác thực (login, register),
 // và các route bảo vệ theo vai trò (PATIENT, DOCTOR, RECEPTIONIST, LAB_TECHNICIAN,
 // PHARMACIST, MANAGER, ADMIN). Route không tồn tại sẽ redirect về trang chủ.
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-
+import { Spin } from 'antd'
 import ProtectedRoute from './ProtectedRoute'
-
-// Public pages
 import HomePage from '../pages/HomePage'
-import BlogListPage from '../pages/BlogListPage'
-import BlogDetailPage from '../pages/BlogDetailPage'
-import DoctorDetailPage from '../pages/DoctorDetailPage'
-import PromotionsListPage from '../pages/PromotionsListPage'
-import PromotionsDetailPage from '../pages/PromotionsDetailPage'
-import UnsubscribePage from '../pages/UnsubscribePage'
-import LoginPage from '../pages/auth/LoginPage'
-import RegisterPage from '../pages/auth/RegisterPage'
-import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
-import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
-import VerifyEmailPage from '../pages/auth/VerifyEmailPage'
-
-// Layout
 import Header from '../components/layout/Header'
-
-// Shared pages
-import ProfilePage from '../pages/shared/ProfilePage'
-import ChangePasswordPage from '../pages/shared/ChangePasswordPage'
-
-// Role-specific pages
-import PatientDashboard from '../pages/patient/PatientDashboard'
-import BookingPage from '../pages/patient/BookingPage'
-import MedicalHistoryPage from '../pages/patient/MedicalHistoryPage'
-import PrescriptionViewPage from '../pages/patient/PrescriptionViewPage'
-import ServicePackagesPage from '../pages/patient/ServicePackagesPage'
-import ServiceDetailPage from '../pages/patient/ServiceDetailPage'
-import MySubscriptionsPage from '../pages/patient/MySubscriptionsPage'
-import BookCareSessionPage from '../pages/patient/BookCareSessionPage'
-import MyCareSessionsPage from '../pages/patient/MyCareSessionsPage'
-import MyAppointmentsPage from '../pages/patient/MyAppointmentsPage'
-import PatientLabResults from '../pages/patient/PatientLabResults'
-import MyInvoicesPage from '../pages/patient/MyInvoicesPage'
-import OrderGlassesPage from '../pages/patient/OrderGlassesPage'
-import FeedbackPage from '../pages/patient/FeedbackPage'
-
-
-
-import DoctorDashboard from '../pages/doctor/DoctorDashboard'
-import EMRPage from '../pages/doctor/EMRPage'
-import PrescriptionPage from '../pages/doctor/PrescriptionPage'
-import LabOrderPage from '../pages/doctor/LabOrderPage'
-
-import AppointmentManagementPage from '../pages/receptionist/AppointmentManagementPage'
-import WalkInRegistrationPage from '../pages/receptionist/WalkInRegistrationPage'
-import WalkInAppointmentPage from '../pages/receptionist/WalkInAppointmentPage'
-import InvoicePage from '../pages/receptionist/InvoicePage'
-import ReconciliationPage from '../pages/receptionist/ReconciliationPage'
-import DailySchedulePage from '../pages/receptionist/DailySchedulePage'
-import CheckoutCareSessionPage from '../pages/receptionist/CheckoutCareSessionPage'
-import ServiceRegistrationsPage from '../pages/receptionist/ServiceRegistrationsPage'
-import NotificationsPage from '../pages/receptionist/NotificationsPage'
-import ReceptionistOrderPage from '../pages/receptionist/ReceptionistOrderPage'
-import SupportDashboardPage from '../pages/receptionist/SupportDashboardPage'
 import ReceptionistLayout from '../components/layout/ReceptionistLayout'
 import DoctorLayout from '../components/layout/DoctorLayout'
 import ManagerLayout from '../components/layout/ManagerLayout'
 import LabTechnicianLayout from '../components/layout/LabTechnicianLayout'
-
-import CareQueuePage from '../pages/nurse/CareQueuePage'
-import DeliverCareSessionPage from '../pages/nurse/DeliverCareSessionPage'
-
-import LabQueuePage from '../pages/lab/LabQueuePage'
-import LabResultEntryPage from '../pages/lab/LabResultEntryPage'
-import EyeglassOrderDetail from '../pages/lab/EyeglassOrderDetail'
-import EyeglassOrderQueue from '../pages/lab/EyeglassOrderQueue'
-
-import DispensingPage from '../pages/pharmacy/DispensingPage'
-import PharmacyInvoicePage from '../pages/pharmacy/PharmacyInvoicePage'
-import PharmacyNotificationsPage from '../pages/pharmacy/PharmacyNotificationsPage'
-
-import ManagerDashboard from '../pages/manager/ManagerDashboard'
-import RevenueReportPage from '../pages/manager/RevenueReportPage'
-import StaffPerformancePage from '../pages/manager/StaffPerformancePage'
-import PatientStatisticsPage from '../pages/manager/PatientStatisticsPage'
-import FeedbackReportPage from '../pages/manager/FeedbackReportPage'
-import PayrollPage from '../pages/manager/PayrollPage'
-import ManageServicePackagesPage from '../pages/manager/ManageServicePackagesPage'
-import ManageBlogPage from '../pages/manager/ManageBlogPage'
-import ManageDoctorsPage from '../pages/manager/ManageDoctorsPage'
-import ManageDiscountCampaignsPage from '../pages/manager/ManageDiscountCampaignsPage'
-import AssignNursePage from '../pages/manager/AssignNursePage'
-import ReassignAppointmentPage from '../pages/manager/ReassignAppointmentPage'
-import ReassignAppointmentDetailPage from '../pages/manager/ReassignAppointmentDetailPage'
-import RoomManagementPage from '../pages/manager/RoomManagementPage'
-import RoomRosterPage from '../pages/manager/RoomRosterPage'
-
-import AdminDashboardPage from '../pages/admin/AdminDashboardPage'
-import UserManagementPage from '../pages/admin/UserManagementPage'
-import PatientAccountPage from '../pages/admin/PatientAccountPage'
-import SystemConfigPage from '../pages/admin/SystemConfigPage'
-import AuditLogPage from '../pages/admin/AuditLogPage'
 import AdminLayout from '../components/layout/AdminLayout'
+
+// Mỗi trang là một gói JS riêng, chỉ tải khi người dùng mở trang đó
+
+// Public pages
+const BlogListPage = lazy(() => import('../pages/BlogListPage'))
+const BlogDetailPage = lazy(() => import('../pages/BlogDetailPage'))
+const DoctorDetailPage = lazy(() => import('../pages/DoctorDetailPage'))
+const PromotionsListPage = lazy(() => import('../pages/PromotionsListPage'))
+const PromotionsDetailPage = lazy(() => import('../pages/PromotionsDetailPage'))
+const UnsubscribePage = lazy(() => import('../pages/UnsubscribePage'))
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'))
+const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'))
+const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'))
+
+// Layout
+
+// Shared pages
+const ProfilePage = lazy(() => import('../pages/shared/ProfilePage'))
+const ChangePasswordPage = lazy(() => import('../pages/shared/ChangePasswordPage'))
+
+// Role-specific pages
+const PatientDashboard = lazy(() => import('../pages/patient/PatientDashboard'))
+const BookingPage = lazy(() => import('../pages/patient/BookingPage'))
+const MedicalHistoryPage = lazy(() => import('../pages/patient/MedicalHistoryPage'))
+const PrescriptionViewPage = lazy(() => import('../pages/patient/PrescriptionViewPage'))
+const ServicePackagesPage = lazy(() => import('../pages/patient/ServicePackagesPage'))
+const ServiceDetailPage = lazy(() => import('../pages/patient/ServiceDetailPage'))
+const MySubscriptionsPage = lazy(() => import('../pages/patient/MySubscriptionsPage'))
+const BookCareSessionPage = lazy(() => import('../pages/patient/BookCareSessionPage'))
+const MyCareSessionsPage = lazy(() => import('../pages/patient/MyCareSessionsPage'))
+const MyAppointmentsPage = lazy(() => import('../pages/patient/MyAppointmentsPage'))
+const PatientLabResults = lazy(() => import('../pages/patient/PatientLabResults'))
+const MyInvoicesPage = lazy(() => import('../pages/patient/MyInvoicesPage'))
+const OrderGlassesPage = lazy(() => import('../pages/patient/OrderGlassesPage'))
+const FeedbackPage = lazy(() => import('../pages/patient/FeedbackPage'))
+
+const DoctorDashboard = lazy(() => import('../pages/doctor/DoctorDashboard'))
+const EMRPage = lazy(() => import('../pages/doctor/EMRPage'))
+const PrescriptionPage = lazy(() => import('../pages/doctor/PrescriptionPage'))
+const LabOrderPage = lazy(() => import('../pages/doctor/LabOrderPage'))
+
+const AppointmentManagementPage = lazy(() => import('../pages/receptionist/AppointmentManagementPage'))
+const WalkInRegistrationPage = lazy(() => import('../pages/receptionist/WalkInRegistrationPage'))
+const WalkInAppointmentPage = lazy(() => import('../pages/receptionist/WalkInAppointmentPage'))
+const InvoicePage = lazy(() => import('../pages/receptionist/InvoicePage'))
+const ReconciliationPage = lazy(() => import('../pages/receptionist/ReconciliationPage'))
+const DailySchedulePage = lazy(() => import('../pages/receptionist/DailySchedulePage'))
+const CheckoutCareSessionPage = lazy(() => import('../pages/receptionist/CheckoutCareSessionPage'))
+const ServiceRegistrationsPage = lazy(() => import('../pages/receptionist/ServiceRegistrationsPage'))
+const NotificationsPage = lazy(() => import('../pages/receptionist/NotificationsPage'))
+const ReceptionistOrderPage = lazy(() => import('../pages/receptionist/ReceptionistOrderPage'))
+const SupportDashboardPage = lazy(() => import('../pages/receptionist/SupportDashboardPage'))
+
+const CareQueuePage = lazy(() => import('../pages/nurse/CareQueuePage'))
+const DeliverCareSessionPage = lazy(() => import('../pages/nurse/DeliverCareSessionPage'))
+
+const LabQueuePage = lazy(() => import('../pages/lab/LabQueuePage'))
+const LabResultEntryPage = lazy(() => import('../pages/lab/LabResultEntryPage'))
+const EyeglassOrderDetail = lazy(() => import('../pages/lab/EyeglassOrderDetail'))
+const EyeglassOrderQueue = lazy(() => import('../pages/lab/EyeglassOrderQueue'))
+
+const DispensingPage = lazy(() => import('../pages/pharmacy/DispensingPage'))
+const PharmacyInvoicePage = lazy(() => import('../pages/pharmacy/PharmacyInvoicePage'))
+const PharmacyNotificationsPage = lazy(() => import('../pages/pharmacy/PharmacyNotificationsPage'))
+
+const ManagerDashboard = lazy(() => import('../pages/manager/ManagerDashboard'))
+const RevenueReportPage = lazy(() => import('../pages/manager/RevenueReportPage'))
+const StaffPerformancePage = lazy(() => import('../pages/manager/StaffPerformancePage'))
+const PatientStatisticsPage = lazy(() => import('../pages/manager/PatientStatisticsPage'))
+const FeedbackReportPage = lazy(() => import('../pages/manager/FeedbackReportPage'))
+const PayrollPage = lazy(() => import('../pages/manager/PayrollPage'))
+const ManageServicePackagesPage = lazy(() => import('../pages/manager/ManageServicePackagesPage'))
+const ManageBlogPage = lazy(() => import('../pages/manager/ManageBlogPage'))
+const ManageDoctorsPage = lazy(() => import('../pages/manager/ManageDoctorsPage'))
+const ManageDiscountCampaignsPage = lazy(() => import('../pages/manager/ManageDiscountCampaignsPage'))
+const AssignNursePage = lazy(() => import('../pages/manager/AssignNursePage'))
+const ReassignAppointmentPage = lazy(() => import('../pages/manager/ReassignAppointmentPage'))
+const ReassignAppointmentDetailPage = lazy(() => import('../pages/manager/ReassignAppointmentDetailPage'))
+const RoomManagementPage = lazy(() => import('../pages/manager/RoomManagementPage'))
+const RoomRosterPage = lazy(() => import('../pages/manager/RoomRosterPage'))
+
+const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
+const UserManagementPage = lazy(() => import('../pages/admin/UserManagementPage'))
+const PatientAccountPage = lazy(() => import('../pages/admin/PatientAccountPage'))
+const SystemConfigPage = lazy(() => import('../pages/admin/SystemConfigPage'))
+const AuditLogPage = lazy(() => import('../pages/admin/AuditLogPage'))
 
 // Bọc nội dung trang với Header để các trang công khai hiển thị thanh điều hướng
 function WithHeader({ children }) {
@@ -126,6 +127,7 @@ function UnauthorizedPage() {
 
 export default function AppRouter() {
   return (
+    <Suspense fallback={<div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><Spin size="large" /></div>}>
     <Routes>
       {/* ── Public — có Header ── */}
       <Route path="/" element={<WithHeader><HomePage /></WithHeader>} />
@@ -258,5 +260,6 @@ export default function AppRouter() {
       {/* ── Fallback: về trang chủ ── */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   )
 }

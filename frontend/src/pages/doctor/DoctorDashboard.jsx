@@ -7,14 +7,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../../components/layout/Header'
-import {
-  Table, Tag, Select, Button, Space, Typography, Card,
-  message, Modal, Form, Statistic, Row, Col, Input, Tooltip, DatePicker
-} from 'antd'
-import {
-  ReloadOutlined, CheckCircleOutlined, LoginOutlined,
-  CloseCircleOutlined, ExclamationCircleOutlined,
-} from '@ant-design/icons'
+import { Table, Tag, Select, Button, Space, message, Modal, Input, Tooltip, DatePicker } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
 dayjs.locale('vi')

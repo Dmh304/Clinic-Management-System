@@ -33,12 +33,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    // Các hàm đăng nhập/OTP dùng noRollbackFor = UnauthorizedException: số lần nhập sai và trạng thái
+    // khóa phải được lưu dù request kết thúc bằng lỗi. Nếu rollback thì tài khoản không bao giờ bị khóa.
 
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final long LOCK_MINUTES_PATIENT = 30;
@@ -59,6 +63,10 @@ public class AuthServiceImpl implements AuthService {
 
     @Value("${app.frontend-base-url}")
     private String frontendBaseUrl;
+
+    // Cổng demo bỏ qua OTP nên mặc định tắt; chỉ bật trên máy phát triển.
+    @Value("${app.demo-login.enabled:false}")
+    private boolean demoLoginEnabled;
 
     // Lưu tạm mật khẩu mới (đã mã hóa) đang chờ xác nhận OTP trong luồng đổi mật
     // khẩu
@@ -116,7 +124,7 @@ public class AuthServiceImpl implements AuthService {
     // Đăng nhập bệnh nhân bằng email hoặc số điện thoại; chặn nếu chưa xác minh, bị
     // khóa, hoặc không phải PATIENT
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthResponse login(LoginRequest request) {
         User user = findByEmailOrPhone(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException(GENERIC_LOGIN_ERROR));
@@ -194,7 +202,7 @@ public class AuthServiceImpl implements AuthService {
     // Bước 1 đăng nhập nhân viên: xác thực email/mật khẩu, áp dụng chính sách khóa
     // tài khoản, gửi OTP nếu hợp lệ
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public void staffLogin(StaffLoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException(GENERIC_LOGIN_ERROR));
@@ -230,8 +238,12 @@ public class AuthServiceImpl implements AuthService {
     // isVirtual=true — dù ai đó đoán đúng mật khẩu cố định cũng không đăng nhập được vào
     // tài khoản thật vì cờ này chỉ admin gán được khi tạo tài khoản (UC-55).
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthResponse demoLogin(StaffLoginRequest request, String ipAddress) {
+        if (!demoLoginEnabled) {
+            throw new UnauthorizedException("Cổng đăng nhập demo đang tắt");
+        }
+
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException(GENERIC_LOGIN_ERROR));
 
@@ -262,7 +274,7 @@ public class AuthServiceImpl implements AuthService {
 
     // Bước 2 đăng nhập nhân viên: xác minh OTP rồi cấp JWT
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthResponse staffVerifyOtp(StaffVerifyOtpRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException("Email hoặc mã OTP không đúng"));
@@ -308,6 +320,11 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.setTokenVersion(user.getTokenVersion() + 1); // thu hồi mọi JWT đã cấp
+        // Bệnh nhân chứng minh được quyền sở hữu email thì mở khóa luôn; nhân viên bị khóa vẫn cần admin.
+        if (user.getStatus() == UserStatus.LOCKED && "PATIENT".equals(user.getRole().getName())) {
+            user.setStatus(UserStatus.ACTIVE);
+        }
         user.setFailedLoginAttempts(0);
         user.setLockUntil(null);
         userRepository.save(user);
@@ -338,7 +355,7 @@ public class AuthServiceImpl implements AuthService {
 
     // Bước 2 đổi mật khẩu: xác minh OTP rồi áp dụng mật khẩu mới đã lưu tạm
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public void verifyChangePasswordOtp(String email, VerifyChangePasswordOtpRequest request) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
@@ -351,6 +368,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setPasswordHash(newPasswordHash);
+        user.setTokenVersion(user.getTokenVersion() + 1); // thu hồi mọi JWT đã cấp
         userRepository.save(user);
     }
 
@@ -380,7 +398,10 @@ public class AuthServiceImpl implements AuthService {
         if (byEmail.isPresent()) {
             return byEmail;
         }
-        return userRepository.findByPhone(identifier);
+        // Nhiều tài khoản có thể dùng chung một số (vd. phụ huynh đăng ký cho con). Khi đó không
+        // đoán được là ai nên bắt buộc đăng nhập bằng email.
+        List<User> byPhone = userRepository.findAllByPhone(identifier);
+        return byPhone.size() == 1 ? Optional.of(byPhone.get(0)) : Optional.empty();
     }
 
     // Kiểm tra trạng thái khóa: bệnh nhân tự động mở khóa sau thời hạn, nhân viên

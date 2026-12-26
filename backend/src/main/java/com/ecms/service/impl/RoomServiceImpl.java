@@ -15,6 +15,7 @@ import com.ecms.entity.Room;
 import com.ecms.entity.RoomCategory;
 import com.ecms.entity.StaffRoomAssignment;
 import com.ecms.entity.StaffType;
+import com.ecms.exception.ResourceNotFoundException;
 import com.ecms.repository.ClinicServiceRepository;
 import com.ecms.repository.DoctorRepository;
 import com.ecms.repository.LabTechnicianRepository;
@@ -136,7 +137,7 @@ public class RoomServiceImpl implements RoomService {
 
     private Room getRoomOrThrow(Long roomId) {
         return roomRepository.findById(roomId)
-                .orElseThrow(() -> new RuntimeException("Room not found: " + roomId));
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found: " + roomId));
     }
 
     private ClinicService resolveService(Long serviceId) {

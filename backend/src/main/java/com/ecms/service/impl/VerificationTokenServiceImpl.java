@@ -80,7 +80,8 @@ public class VerificationTokenServiceImpl implements VerificationTokenService {
     }
 
     @Override
-    @Transactional
+    // Hủy mã sau 5 lần sai phải được lưu dù ném lỗi, nếu không mã vẫn dùng tiếp được
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public void consumeOtp(User user, String rawOtp, VerificationTokenType type) {
         String key = attemptKey(user.getId(), type);
         List<VerificationToken> active = tokenRepository.findByUser_IdAndTypeAndUsedFalse(user.getId(), type);

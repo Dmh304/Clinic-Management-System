@@ -11,7 +11,7 @@ import { clinicServiceService } from '../../services/clinicServiceService'
 import { discountService } from '../../services/discountService'
 import NotificationBell from './NotificationBell'
 import HotlineZaloWidget from '../HotlineZaloWidget'
-import logoImg from '../../assets/ECMS_Logo.png'
+import logoImg from '../../assets/ECMS_Logo.webp'
 
 // Danh mục dịch vụ trong mega-dropdown được nhóm theo service_type (CLINICAL/CARE)
 // để đồng bộ với dữ liệu thật trong DB — tránh lệch với trang /services và trang chủ.

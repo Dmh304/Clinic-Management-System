@@ -1,10 +1,14 @@
 // Mạnh Hùng - HE200743
 // Trang đổi mật khẩu dành cho người dùng đã đăng nhập.
-// Người dùng nhập mật khẩu hiện tại, mật khẩu mới và xác nhận.
+// Người dùng nhập mật khẩu hiện tại, mật khẩu mới, rồi xác nhận bằng OTP gửi qua email.
 // Có thanh hiển thị độ mạnh mật khẩu và icon ẩn/hiện mật khẩu.
 import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useNavigate, Link } from 'react-router-dom'
+import { message } from 'antd'
 import authService from '../../services/authService'
+import { logout } from '../../store/slices/authSlice'
+import { PASSWORD_PATTERN, PASSWORD_MESSAGE } from '../../utils/passwordRule'
 
 // Hiển thị icon con mắt (mở hoặc đóng) để toggle ẩn/hiện mật khẩu trong ô nhập liệu
 function EyeIcon({ visible }) {
@@ -38,42 +42,54 @@ function getStrength(password) {
 
 export default function ChangePasswordPage() {
   const navigate = useNavigate()
+  const dispatch = useDispatch()
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
   const [show, setShow] = useState({ current: false, new: false, confirm: false })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [otp, setOtp] = useState('')
 
   const strength = getStrength(form.newPassword)
 
-  // Cập nhật giá trị form khi người dùng nhập liệu, đồng thời xóa thông báo lỗi/thành công cũ
+  // Cập nhật giá trị form khi người dùng nhập liệu, đồng thời xóa thông báo lỗi cũ
   const handleChange = (e) => {
     setForm(f => ({ ...f, [e.target.name]: e.target.value }))
     setError('')
-    setSuccess('')
   }
 
-  // Xử lý submit form: kiểm tra mật khẩu mới khớp nhau, gọi API đổi mật khẩu và hiển thị kết quả
+  // Đổi mật khẩu gồm 2 bước: gửi mật khẩu mới để nhận OTP qua email, rồi nhập OTP để áp dụng
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (form.newPassword !== form.confirmPassword) {
+    if (otpSent) {
+      if (otp.length !== 6) {
+        setError('Mã OTP gồm 6 chữ số')
+        return
+      }
+    } else if (form.newPassword !== form.confirmPassword) {
       setError('Mật khẩu mới và xác nhận mật khẩu không khớp')
       return
-    }
-    if (form.newPassword.length < 8) {
-      setError('Mật khẩu mới phải có ít nhất 8 ký tự')
+    } else if (!PASSWORD_PATTERN.test(form.newPassword)) {
+      setError(PASSWORD_MESSAGE)
       return
     }
     setLoading(true)
     setError('')
     try {
+      if (otpSent) {
+        await authService.verifyChangePasswordOtp(otp)
+        // Server thu hồi mọi phiên đăng nhập cũ, kể cả phiên này, nên phải đăng nhập lại
+        dispatch(logout())
+        message.success('Đổi mật khẩu thành công. Vui lòng đăng nhập lại')
+        navigate('/login', { replace: true })
+        return
+      }
       await authService.changePassword({
         currentPassword: form.currentPassword,
         newPassword: form.newPassword,
         confirmPassword: form.confirmPassword,
       })
-      setSuccess('Đổi mật khẩu thành công!')
-      setForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      setOtpSent(true)
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || 'Đổi mật khẩu thất bại')
     } finally {
@@ -129,17 +145,25 @@ export default function ChangePasswordPage() {
               {error}
             </div>
           )}
-          {success && (
-            <div style={{
-              backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0',
-              borderRadius: 8, padding: '12px 16px', marginBottom: 20,
-              color: '#16a34a', fontSize: 13,
-            }}>
-              {success}
-            </div>
-          )}
-
           <form onSubmit={handleSubmit}>
+            {otpSent ? (
+              <div style={{ marginBottom: 32 }}>
+                <label htmlFor="otp" style={labelStyle}>Mã OTP đã gửi đến email của bạn</label>
+                <input
+                  id="otp"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="6 chữ số, hiệu lực 5 phút"
+                  value={otp}
+                  onChange={e => { setOtp(e.target.value.replace(/\D/g, '')); setError('') }}
+                  required
+                  autoFocus
+                  style={inputStyle}
+                />
+              </div>
+            ) : (
+            <>
             {/* Current Password */}
             <div style={{ marginBottom: 24 }}>
               <label style={labelStyle}>Mật khẩu hiện tại</label>
@@ -217,6 +241,8 @@ export default function ChangePasswordPage() {
                 </button>
               </div>
             </div>
+            </>
+            )}
 
             {/* Buttons */}
             <div style={{ display: 'flex', gap: 12 }}>
@@ -229,7 +255,7 @@ export default function ChangePasswordPage() {
                 }}
                 onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#1e40af' }}
                 onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#1d4ed8' }}>
-                {loading ? 'Đang xử lý...' : 'Cập nhật mật khẩu'}
+                {loading ? 'Đang xử lý...' : otpSent ? 'Xác nhận OTP' : 'Gửi mã xác nhận'}
               </button>
               <button type="button" onClick={() => navigate(-1)}
                 style={{
@@ -257,7 +283,7 @@ export default function ChangePasswordPage() {
           <div>
             <p style={{ fontSize: 13, fontWeight: 600, color: '#1d4ed8', margin: '0 0 4px' }}>Nhắc nhở bảo mật</p>
             <p style={{ fontSize: 13, color: '#374151', margin: 0, lineHeight: 1.6 }}>
-              Đổi mật khẩu sẽ đăng xuất khỏi tất cả các thiết bị khác. Hãy sử dụng kết hợp chữ hoa, số và ký tự đặc biệt.
+              Đổi mật khẩu sẽ đăng xuất khỏi tất cả thiết bị, kể cả thiết bị này. Hãy sử dụng kết hợp chữ hoa, số và ký tự đặc biệt.
             </p>
           </div>
         </div>

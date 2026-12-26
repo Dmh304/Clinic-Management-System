@@ -3,10 +3,12 @@
  * Created: 2026-06-22
  * Last Update: 2026-07-22
  */
-import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, Space, message, Modal, Typography, Card, Spin, Select, Form, Input, Row, Col, Statistic, DatePicker } from 'antd';
-import { CheckOutlined, PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ShoppingCartOutlined, DollarOutlined, ToolOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import { useState, useEffect } from 'react';
+import {
+  Table, Button, Tag, message, Modal, Typography, Card, Spin, Select, Form, Input, Row, Col,
+  Statistic, DatePicker,
+} from 'antd';
+import { CheckOutlined, PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 import { useSelector } from 'react-redux';
@@ -62,7 +64,7 @@ export default function ReceptionistOrderPage() {
             // Lấy tất cả đơn hàng thay vì chỉ pending để có thể quản lý
             const res = await axiosClient.get('/v1/eyeglass-orders');
             setOrders(res.data);
-        } catch (error) {
+        } catch {
             message.error('Lỗi khi tải danh sách đơn kính');
         } finally {
             setLoading(false);
@@ -85,7 +87,7 @@ export default function ReceptionistOrderPage() {
             const res = await axiosClient.get('/v1/eyeglass-prescriptions/pending');
             const validPrescriptions = (res.data || []).filter(p => !p.isExpired && !p.hasNewer);
             setPendingPrescriptions(validPrescriptions);
-        } catch (error) {
+        } catch {
             message.error('Lỗi tải toa kính');
         }
     };
@@ -104,7 +106,7 @@ export default function ReceptionistOrderPage() {
                     message.success('Xác nhận thành công!');
                     setDetailModalVisible(false);
                     fetchOrders();
-                } catch (error) {
+                } catch {
                     message.error('Lỗi khi xác nhận đơn');
                 }
             }
@@ -148,7 +150,7 @@ export default function ReceptionistOrderPage() {
         try {
             const res = await axiosClient.get(`/v1/eyeglass-prescriptions/${record.prescriptionId}`);
             setPrescriptionDetails(res.data);
-        } catch (error) {
+        } catch {
             message.error('Không thể tải chi tiết đơn kính');
             setPrescriptionDetails(null);
         } finally {

@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,18 +27,21 @@ public class EyeglassOrderController {
     // Chức năng: Bệnh nhân/Lễ tân tạo đơn đặt kính mới (UC-42)
     // Ràng buộc: Yêu cầu đơn kính phải hợp lệ và chưa được đặt (BR-06)
     @PostMapping
+    @PreAuthorize("@ownership.eyeglassPrescription(#request.prescriptionId, authentication)")
     public ResponseEntity<ApiResponse<EyeglassOrderResponse>> createOrder(@Valid @RequestBody EyeglassOrderRequest request, Authentication authentication) {
         return ResponseEntity.ok(ApiResponse.success("Tạo đơn kính thành công", eyeglassOrderService.createOrder(request, authentication)));
     }
 
     // Chức năng: Lấy chi tiết một đơn kính theo ID
     @GetMapping("/{id}")
+    @PreAuthorize("@ownership.eyeglassOrder(#id, authentication)")
     public ResponseEntity<ApiResponse<EyeglassOrderResponse>> getOrderById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success("Lấy thông tin đơn kính thành công", eyeglassOrderService.getOrderById(id)));
     }
 
     // Chức năng: Lấy danh sách toàn bộ đơn kính của một bệnh nhân cụ thể
     @GetMapping("/patient/{patientId}")
+    @PreAuthorize("@ownership.patient(#patientId, authentication)")
     public ResponseEntity<ApiResponse<List<EyeglassOrderResponse>>> getOrdersByPatient(@PathVariable Long patientId) {
         return ResponseEntity.ok(ApiResponse.success("Lấy danh sách đơn kính thành công", eyeglassOrderService.getOrdersByPatient(patientId)));
     }

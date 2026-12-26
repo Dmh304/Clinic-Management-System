@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { discountService } from '../services/discountService'
-import logoImg from '../assets/ECMS_Logo.png'
+import logoImg from '../assets/ECMS_Logo.webp'
 
 const TYPE_LABEL = { PERCENTAGE: 'Giảm %', FIXED_AMOUNT: 'Giảm tiền', VOUCHER: 'Mã voucher' }
 

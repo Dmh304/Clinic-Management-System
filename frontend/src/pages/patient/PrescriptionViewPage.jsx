@@ -2,14 +2,14 @@
 //Created: 2026-06-01
 //Last Update: 2026-07-21
 // Màn hình xem danh sách Đơn thuốc / Đơn kính tổng hợp của Bệnh nhân (hiện đã được tích hợp vào trong MedicalHistoryPage).
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Table, Button, Tabs, Spin, Tag, message } from 'antd';
 import { PrinterOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { prescriptionService } from '../../services/prescriptionService';
 import { eyeglassPrescriptionService } from '../../services/eyeglassPrescriptionService';
 
-import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 export default function PrescriptionViewPage() {
     const { user } = useSelector(s => s.auth);
@@ -36,7 +36,7 @@ export default function PrescriptionViewPage() {
             ]);
             setDrugPrescriptions(drugRes.data || []);
             setEyePrescriptions(eyeRes.data || []);
-        } catch (error) {
+        } catch {
             message.error('Không thể tải lịch sử đơn thuốc');
         } finally {
             setLoading(false);
@@ -56,7 +56,7 @@ export default function PrescriptionViewPage() {
                 document.body.appendChild(link);
                 link.click();
                 link.parentNode.removeChild(link);
-            } catch (error) {
+            } catch {
                 message.error('Không thể tải file đơn thuốc');
             }
         } else {

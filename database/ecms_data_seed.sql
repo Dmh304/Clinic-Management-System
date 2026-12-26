@@ -19,9 +19,6 @@
 --   • ecms_feedback_care_session_patch.sql / ecms_notification_entity_type_patch.sql
 --     — phần ĐỔI CẤU TRÚC BẢNG đã vào ecms_schema.sql (bảng feedbacks &
 --       notifications); phần dữ liệu demo vào mục 20 + 26 bên dưới.
---   • ecms_uploaded_images_sync.sql  — KHÔNG gộp: file này trỏ tới 16 ảnh nằm ở
---     branch `ngan` (commit fca1834), chưa merge vào đây → gộp vào sẽ làm ảnh 404.
---     Sau khi merge `ngan`, chạy lại regenerate_uploaded_images_sync.ps1 để sinh mới.
 --
 -- Đợt gộp 2 (sau khi merge test-branch) — đã xoá tiếp 8 file rời:
 --   • insert_lens_types.sql / insert_eyeglass_frames.sql / insert_eyeglass_coatings.sql
@@ -35,6 +32,9 @@
 --                                           sửa role theo dải id cứng) — KHÔNG dùng lại.
 --
 -- MẬT KHẨU TẤT CẢ TÀI KHOẢN: Password@123
+-- CHỈ dùng dữ liệu này trên máy phát triển.
+-- Tài khoản *.otp@ecms.test có is_virtual = 0 nên đăng nhập cần OTP gửi qua email. Muốn thử luồng
+-- này thì đổi email trong DB của bạn thành email thật; KHÔNG commit email thật lên repo.
 --
 -- ┌── 36 TÀI KHOẢN, CHIA 2 LOẠI THEO CỜ users.is_virtual ────────────────────┐
 -- │ is_virtual = 0 → EMAIL THẬT (16 tk của team)                             │
@@ -53,22 +53,22 @@
 --
 -- ============================ TÀI KHOẢN EMAIL THẬT ==========================
 --   id  email                                 vai trò          họ tên
---   1   mh3k42k6@gmail.com                    ADMIN            Đồng Mạnh Hùng
---   2   bahungcl1999@gmail.com                MANAGER          Đồng Quản Lý
---   3   bichngan1826@gmail.com                RECEPTIONIST     Lê Thị Bích Ngân
---   4   andreale389@gmail.com                 NURSE            Lê Điều Dưỡng
---   5   nganle1389@gmail.com                  MANAGER          Lê Quản Lý
---   6   dantayf8@gmail.com                    PATIENT          Lê Bệnh Nhân
---   7   thanggamer2k24@gmail.com              MANAGER          Ngô Quản Lý
---   8   ngobachthang2k6@gmail.com             RECEPTIONIST     Ngô Bạch Thắng
---   9   trangthangtuong@gmail.com             PATIENT          Ngô Bệnh Nhân
---   10  thaikhachuuduc@gmail.com              DOCTOR           Thái Khắc Hữu Đức
---   11  thaikhachuuducf01lephuoc@gmail.com    PHARMACIST       Thái Dược Sĩ
---   12  haingapck@gmail.com                   RECEPTIONIST     Thái Quản Lý
---   13  trinhdinhtuan23@gmail.com             DOCTOR           Trịnh Đình Tuấn
---   14  tridintstudio23@gmail.com             LAB_TECHNICIAN   Trịnh Kỹ Thuật Viên
---   15  exchange123456788@gmail.com           RECEPTIONIST     Trịnh Quản Lý
---   16  konamiefootballacc123@gmail.com       MANAGER          Trịnh Quản Lý
+--   1   admin.otp@ecms.test                    ADMIN            Đồng Mạnh Hùng
+--   2   manager1.otp@ecms.test                MANAGER          Đồng Quản Lý
+--   3   receptionist1.otp@ecms.test                RECEPTIONIST     Lê Thị Bích Ngân
+--   4   nurse.otp@ecms.test                 NURSE            Lê Điều Dưỡng
+--   5   manager2.otp@ecms.test                  MANAGER          Lê Quản Lý
+--   6   patient1.otp@ecms.test                    PATIENT          Lê Bệnh Nhân
+--   7   manager3.otp@ecms.test              MANAGER          Ngô Quản Lý
+--   8   receptionist2.otp@ecms.test             RECEPTIONIST     Ngô Bạch Thắng
+--   9   patient2.otp@ecms.test             PATIENT          Ngô Bệnh Nhân
+--   10  doctor1.otp@ecms.test              DOCTOR           Thái Khắc Hữu Đức
+--   11  pharmacist.otp@ecms.test    PHARMACIST       Thái Dược Sĩ
+--   12  receptionist3.otp@ecms.test                   RECEPTIONIST     Thái Quản Lý
+--   13  doctor2.otp@ecms.test             DOCTOR           Trịnh Đình Tuấn
+--   14  labtech.otp@ecms.test             LAB_TECHNICIAN   Trịnh Kỹ Thuật Viên
+--   15  receptionist4.otp@ecms.test           RECEPTIONIST     Trịnh Quản Lý
+--   16  manager4.otp@ecms.test       MANAGER          Trịnh Quản Lý
 --
 -- ============================= TÀI KHOẢN EMAIL ẢO ===========================
 --   17  admin@ecms.com          ADMIN          | 23  labtech@ecms.com      LAB_TECH
@@ -102,52 +102,52 @@ INSERT INTO users
      address, department, role_id, status, auth_provider, is_virtual, created_at)
 VALUES
 -- ═══════════════ EMAIL THẬT (is_virtual = 0) — 16 tài khoản ═══════════════
-(1,  N'mh3k42k6@gmail.com',                 @pw, N'Đồng Mạnh Hùng',      N'0967396756', '2006-04-30', 'MALE',
+(1,  N'admin.otp@ecms.test',                 @pw, N'Đồng Mạnh Hùng',      N'0900000101', '2006-04-30', 'MALE',
      N'Ngũ Phúc, Kim Thành, Hải Dương',              N'Ban quản trị',  1, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(2,  N'bahungcl1999@gmail.com',             @pw, N'Đồng Quản Lý',        N'0967396757', '1999-05-12', 'MALE',
+(2,  N'manager1.otp@ecms.test',             @pw, N'Đồng Quản Lý',        N'0900000102', '1999-05-12', 'MALE',
      N'Ngũ Phúc, Kim Thành, Hải Dương',              N'Ban giám đốc',  2, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(3,  N'bichngan1826@gmail.com',             @pw, N'Lê Thị Bích Ngân',    N'0901000006', '2004-06-18', 'FEMALE',
+(3,  N'receptionist1.otp@ecms.test',             @pw, N'Lê Thị Bích Ngân',    N'0901000006', '2004-06-18', 'FEMALE',
      N'6 Bạch Đằng, Q. Bình Thạnh, TP.HCM',          N'Lễ tân',        4, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(4,  N'andreale389@gmail.com',              @pw, N'Lê Điều Dưỡng',       N'0901000099', '2004-04-10', 'FEMALE',
+(4,  N'nurse.otp@ecms.test',              @pw, N'Lê Điều Dưỡng',       N'0901000099', '2004-04-10', 'FEMALE',
      N'15 Lê Văn Sỹ, Q3, TP.HCM',                    N'Điều dưỡng',    7, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(5,  N'nganle1389@gmail.com',               @pw, N'Lê Quản Lý',          N'0901000015', '2000-03-22', 'FEMALE',
+(5,  N'manager2.otp@ecms.test',               @pw, N'Lê Quản Lý',          N'0901000015', '2000-03-22', 'FEMALE',
      N'18 Nguyễn Đình Chiểu, Q3, TP.HCM',            N'Ban giám đốc',  2, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(6,  N'dantayf8@gmail.com',                 @pw, N'Lê Bệnh Nhân',        N'0912000011', '1998-09-05', 'MALE',
+(6,  N'patient1.otp@ecms.test',                 @pw, N'Lê Bệnh Nhân',        N'0912000011', '1998-09-05', 'MALE',
      N'26 Lý Chính Thắng, Q3, TP.HCM',               NULL,             8, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(7,  N'thanggamer2k24@gmail.com',           @pw, N'Ngô Quản Lý',         N'0971254653', '2006-12-02', 'MALE',
+(7,  N'manager3.otp@ecms.test',           @pw, N'Ngô Quản Lý',         N'0900000107', '2006-12-02', 'MALE',
      N'Đông Anh, Hà Nội',                            N'Ban giám đốc',  2, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(8,  N'ngobachthang2k6@gmail.com',          @pw, N'Ngô Bạch Thắng',      N'0967000017', '2006-01-01', 'MALE',
+(8,  N'receptionist2.otp@ecms.test',          @pw, N'Ngô Bạch Thắng',      N'0967000017', '2006-01-01', 'MALE',
      N'Kim Thành, Hải Dương',                        N'Lễ tân',        4, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(9,  N'trangthangtuong@gmail.com',          @pw, N'Ngô Bệnh Nhân',       N'0920000002', '2001-11-12', 'MALE',
+(9,  N'patient2.otp@ecms.test',          @pw, N'Ngô Bệnh Nhân',       N'0920000002', '2001-11-12', 'MALE',
      N'88 Nguyễn Trãi, Q5, TP.HCM',                  NULL,             8, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(10, N'thaikhachuuduc@gmail.com',           @pw, N'Thái Khắc Hữu Đức',   N'0903000010', '1988-02-17', 'MALE',
+(10, N'doctor1.otp@ecms.test',           @pw, N'Thái Khắc Hữu Đức',   N'0903000010', '1988-02-17', 'MALE',
      N'12 Trần Hưng Đạo, Q1, TP.HCM',                N'Phòng khám tổng quát', 3, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(11, N'thaikhachuuducf01lephuoc@gmail.com', @pw, N'Thái Dược Sĩ',        N'0903000011', '1992-07-08', 'MALE',
+(11, N'pharmacist.otp@ecms.test', @pw, N'Thái Dược Sĩ',        N'0903000011', '1992-07-08', 'MALE',
      N'34 Nguyễn Thiện Thuật, Q3, TP.HCM',           N'Nhà thuốc',     5, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(12, N'haingapck@gmail.com',                @pw, N'Thái Quản Lý',        N'0903000012', '1996-10-30', 'FEMALE',
+(12, N'receptionist3.otp@ecms.test',                @pw, N'Thái Quản Lý',        N'0903000012', '1996-10-30', 'FEMALE',
      N'9 Cao Thắng, Q3, TP.HCM',                     N'Lễ tân',        4, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(13, N'trinhdinhtuan23@gmail.com',          @pw, N'Trịnh Đình Tuấn',     N'0904000013', '1985-11-23', 'MALE',
+(13, N'doctor2.otp@ecms.test',          @pw, N'Trịnh Đình Tuấn',     N'0904000013', '1985-11-23', 'MALE',
      N'45 Điện Biên Phủ, Q. Bình Thạnh, TP.HCM',     N'Phòng khúc xạ', 3, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(14, N'tridintstudio23@gmail.com',          @pw, N'Trịnh Kỹ Thuật Viên', N'0904000014', '1994-04-02', 'MALE',
+(14, N'labtech.otp@ecms.test',          @pw, N'Trịnh Kỹ Thuật Viên', N'0904000014', '1994-04-02', 'MALE',
      N'23 Nguyễn Thị Minh Khai, Q1, TP.HCM',         N'Xét nghiệm',    6, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(15, N'exchange123456788@gmail.com',        @pw, N'Trịnh Quản Lý',       N'0904000015', '1999-08-14', 'FEMALE',
+(15, N'receptionist4.otp@ecms.test',        @pw, N'Trịnh Quản Lý',       N'0904000015', '1999-08-14', 'FEMALE',
      N'7 Lê Duẩn, Q1, TP.HCM',                       N'Lễ tân',        4, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
-(16, N'konamiefootballacc123@gmail.com',    @pw, N'Trịnh Quản Lý',       N'0904000016', '1997-12-25', 'MALE',
+(16, N'manager4.otp@ecms.test',    @pw, N'Trịnh Quản Lý',       N'0904000016', '1997-12-25', 'MALE',
      N'15 Pasteur, Q1, TP.HCM',                      N'Ban giám đốc',  2, 'ACTIVE', 'LOCAL', 0, GETDATE()),
 
 -- ═══════════ EMAIL ẢO — NHÂN VIÊN (is_virtual = 1, đăng nhập tab Demo) ═══════════
@@ -218,12 +218,12 @@ INSERT INTO doctors
      phone_number, email, experience_years, bio, achievements, status, featured, created_at)
 VALUES
 (1, 10, N'DR000010', N'Thái Khắc Hữu Đức', N'BV-HCM-001234', N'Khoa mắt tổng quát', N'ThS. BS.',
-    N'Phòng khám tổng quát', N'0903000010', N'thaikhachuuduc@gmail.com', 12,
+    N'Phòng khám tổng quát', N'0903000010', N'doctor1.otp@ecms.test', 12,
     N'Chuyên gia khám và điều trị các bệnh lý mắt thông thường: viêm kết mạc, khô mắt, viêm bờ mi.',
     N'Hơn 12 năm khám và điều trị tại các bệnh viện mắt lớn tại TP.HCM.', 'ACTIVE', 1, GETDATE()),
 
 (2, 13, N'DR000013', N'Trịnh Đình Tuấn',   N'BV-HCM-005678', N'Khúc xạ & Kính áp tròng', N'BS. CKI',
-    N'Phòng khúc xạ', N'0904000013', N'trinhdinhtuan23@gmail.com', 9,
+    N'Phòng khúc xạ', N'0904000013', N'doctor2.otp@ecms.test', 9,
     N'Chuyên điều trị tật khúc xạ, đo và tư vấn kính áp tròng, kiểm soát cận thị tiến triển.',
     N'Chứng chỉ chuyên sâu về kiểm soát cận thị ở trẻ em.', 'ACTIVE', 1, GETDATE()),
 
@@ -250,7 +250,7 @@ INSERT INTO lab_technicians
      phone_number, email, status, created_at)
 VALUES
 (1, 14, N'LAB000014', N'Trịnh Kỹ Thuật Viên', N'LT-LIC-200014', N'Xét nghiệm mắt chuyên sâu, chụp OCT',
-    N'0904000014', N'tridintstudio23@gmail.com', 'ACTIVE', GETDATE()),
+    N'0904000014', N'labtech.otp@ecms.test', 'ACTIVE', GETDATE()),
 
 (2, 23, N'LAB000023', N'Đặng Kỹ Thuật Viên',  N'LT-LIC-200023', N'Xét nghiệm sinh hóa, soi đáy mắt',
     N'0900000023', N'labtech@ecms.com',        'ACTIVE', GETDATE());
@@ -268,12 +268,12 @@ INSERT INTO staffs
     (id, user_id, employee_code, full_name, department, position, phone_number, hire_date, status, created_at)
 VALUES
 -- ── email thật ──
-(1,  1,  N'EMP000001', N'Đồng Mạnh Hùng',      N'Ban quản trị', N'Quản trị viên', N'0967396756', '2023-01-02', 'ACTIVE', GETDATE()),
-(2,  2,  N'EMP000002', N'Đồng Quản Lý',        N'Ban giám đốc', N'Quản lý',       N'0967396757', '2023-02-01', 'ACTIVE', GETDATE()),
+(1,  1,  N'EMP000001', N'Đồng Mạnh Hùng',      N'Ban quản trị', N'Quản trị viên', N'0900000101', '2023-01-02', 'ACTIVE', GETDATE()),
+(2,  2,  N'EMP000002', N'Đồng Quản Lý',        N'Ban giám đốc', N'Quản lý',       N'0900000102', '2023-02-01', 'ACTIVE', GETDATE()),
 (3,  3,  N'EMP000003', N'Lê Thị Bích Ngân',    N'Lễ tân',       N'Lễ tân viên',   N'0901000006', '2024-01-15', 'ACTIVE', GETDATE()),
 (4,  4,  N'EMP000004', N'Lê Điều Dưỡng',       N'Điều dưỡng',   N'Điều dưỡng',    N'0901000099', '2024-09-20', 'ACTIVE', GETDATE()),
 (5,  5,  N'EMP000005', N'Lê Quản Lý',          N'Ban giám đốc', N'Quản lý',       N'0901000015', '2023-06-01', 'ACTIVE', GETDATE()),
-(6,  7,  N'EMP000007', N'Ngô Quản Lý',         N'Ban giám đốc', N'Quản lý',       N'0971254653', '2025-07-01', 'ACTIVE', GETDATE()),
+(6,  7,  N'EMP000007', N'Ngô Quản Lý',         N'Ban giám đốc', N'Quản lý',       N'0900000107', '2025-07-01', 'ACTIVE', GETDATE()),
 (7,  8,  N'EMP000008', N'Ngô Bạch Thắng',      N'Lễ tân',       N'Lễ tân viên',   N'0967000017', '2025-01-06', 'ACTIVE', GETDATE()),
 (8,  11, N'EMP000011', N'Thái Dược Sĩ',        N'Nhà thuốc',    N'Dược sĩ',       N'0903000011', '2022-03-14', 'ACTIVE', GETDATE()),
 (9,  12, N'EMP000012', N'Thái Quản Lý',        N'Lễ tân',       N'Lễ tân viên',   N'0903000012', '2024-05-20', 'ACTIVE', GETDATE()),
@@ -328,11 +328,11 @@ VALUES
     N'Trần Văn Phú (bố)', N'0913000099', 'ACTIVE', GETDATE()),
 
 -- Bệnh nhân email THẬT — dùng demo luồng thanh toán (xem mục 31)
-(7, 9,  N'PAT007', N'Ngô Bệnh Nhân',  '2001-11-12', 'MALE',   N'0920000002', N'trangthangtuong@gmail.com',
+(7, 9,  N'PAT007', N'Ngô Bệnh Nhân',  '2001-11-12', 'MALE',   N'0920000002', N'patient2.otp@ecms.test',
     N'88 Nguyễn Trãi, Q5, TP.HCM',     N'079201009999', 'O',  NULL,
     N'Ngô Văn Tư', N'0920000012', 'ACTIVE', GETDATE()),
 
-(8, 6,  N'PAT008', N'Lê Bệnh Nhân',   '1998-09-05', 'MALE',   N'0912000011', N'dantayf8@gmail.com',
+(8, 6,  N'PAT008', N'Lê Bệnh Nhân',   '1998-09-05', 'MALE',   N'0912000011', N'patient1.otp@ecms.test',
     N'26 Lý Chính Thắng, Q3, TP.HCM',  N'079098008111', 'A',  N'Dị ứng hải sản',
     N'Lê Thị Hoà', N'0912100011', 'ACTIVE', GETDATE()),
 
@@ -1476,7 +1476,7 @@ GO
 --     + 4 lịch hẹn ĐÃ KHÁM XONG nhưng CHƯA có hóa đơn.
 --     Phục vụ demo luồng lễ tân tạo hóa đơn / VietQR / webhook (UC-22):
 --     mở tab "Tạo hóa đơn" → hệ thống tự đổ dịch vụ khám + xét nghiệm + thuốc đã kê.
---     Đăng nhập bệnh nhân: trangthangtuong@gmail.com / Password@123
+--     Đăng nhập bệnh nhân: patient2.otp@ecms.test / Password@123
 -- ============================================================================
 
 -- 31.1 appointments — 3 lịch đã khám xong (COMPLETED), CHƯA có hóa đơn.
@@ -1804,22 +1804,22 @@ PRINT N'';
 PRINT N'  ═══ ĐĂNG NHẬP — MẬT KHẨU CHUNG: Password@123 ═══';
 PRINT N'';
 PRINT N'  ── EMAIL THẬT (is_virtual = 0) → nhân viên đăng nhập tab "Nhân viên" (có OTP) ──';
-PRINT N'  ADMIN          : mh3k42k6@gmail.com                    (Đồng Mạnh Hùng)';
-PRINT N'  MANAGER        : bahungcl1999@gmail.com                (Đồng Quản Lý)';
-PRINT N'                   nganle1389@gmail.com                  (Lê Quản Lý)';
-PRINT N'                   thanggamer2k24@gmail.com              (Ngô Quản Lý)';
-PRINT N'                   konamiefootballacc123@gmail.com       (Trịnh Quản Lý)';
-PRINT N'  DOCTOR         : thaikhachuuduc@gmail.com              (Thái Khắc Hữu Đức)';
-PRINT N'                   trinhdinhtuan23@gmail.com             (Trịnh Đình Tuấn)';
-PRINT N'  RECEPTIONIST   : bichngan1826@gmail.com                (Lê Thị Bích Ngân)';
-PRINT N'                   ngobachthang2k6@gmail.com             (Ngô Bạch Thắng)';
-PRINT N'                   haingapck@gmail.com                   (Thái Quản Lý)';
-PRINT N'                   exchange123456788@gmail.com           (Trịnh Quản Lý)';
-PRINT N'  PHARMACIST     : thaikhachuuducf01lephuoc@gmail.com    (Thái Dược Sĩ)';
-PRINT N'  LAB_TECHNICIAN : tridintstudio23@gmail.com             (Trịnh Kỹ Thuật Viên)';
-PRINT N'  NURSE          : andreale389@gmail.com                 (Lê Điều Dưỡng)';
-PRINT N'  PATIENT        : dantayf8@gmail.com                    (Lê Bệnh Nhân)';
-PRINT N'                   trangthangtuong@gmail.com             (Ngô Bệnh Nhân — demo thanh toán)';
+PRINT N'  ADMIN          : admin.otp@ecms.test                    (Đồng Mạnh Hùng)';
+PRINT N'  MANAGER        : manager1.otp@ecms.test                (Đồng Quản Lý)';
+PRINT N'                   manager2.otp@ecms.test                  (Lê Quản Lý)';
+PRINT N'                   manager3.otp@ecms.test              (Ngô Quản Lý)';
+PRINT N'                   manager4.otp@ecms.test       (Trịnh Quản Lý)';
+PRINT N'  DOCTOR         : doctor1.otp@ecms.test              (Thái Khắc Hữu Đức)';
+PRINT N'                   doctor2.otp@ecms.test             (Trịnh Đình Tuấn)';
+PRINT N'  RECEPTIONIST   : receptionist1.otp@ecms.test                (Lê Thị Bích Ngân)';
+PRINT N'                   receptionist2.otp@ecms.test             (Ngô Bạch Thắng)';
+PRINT N'                   receptionist3.otp@ecms.test                   (Thái Quản Lý)';
+PRINT N'                   receptionist4.otp@ecms.test           (Trịnh Quản Lý)';
+PRINT N'  PHARMACIST     : pharmacist.otp@ecms.test    (Thái Dược Sĩ)';
+PRINT N'  LAB_TECHNICIAN : labtech.otp@ecms.test             (Trịnh Kỹ Thuật Viên)';
+PRINT N'  NURSE          : nurse.otp@ecms.test                 (Lê Điều Dưỡng)';
+PRINT N'  PATIENT        : patient1.otp@ecms.test                    (Lê Bệnh Nhân)';
+PRINT N'                   patient2.otp@ecms.test             (Ngô Bệnh Nhân — demo thanh toán)';
 PRINT N'';
 PRINT N'  ── EMAIL ẢO (is_virtual = 1) → nhân viên PHẢI đăng nhập tab "Demo" (không OTP) ──';
 PRINT N'  ADMIN : admin@ecms.com          | MANAGER      : manager@ecms.com';

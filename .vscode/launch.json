@@ -16,13 +16,6 @@
             "request": "launch",
             "mainClass": "com.ecms.backend.BackendApplication",
             "projectName": "backend"
-        },
-        {
-            "type": "java",
-            "name": "DbConnectionTest",
-            "request": "launch",
-            "mainClass": "com.ecms.backend.DbConnectionTest",
-            "projectName": "backend"
         }
     ]
 }
